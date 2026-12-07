@@ -1,0 +1,6 @@
+data/input/
+results/
+config/analysis.local.yml
+*.Rhistory
+*.RData
+*.rdata

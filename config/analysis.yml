@@ -1,0 +1,77 @@
+# Copy this file to analysis.local.yml and fill in the paths on your computer.
+inputs:
+  clinical_rdata: "data/input/nuohe_clinical.rdata"
+  clinical_object: "df_plas_data"
+  pos_intensity: "data/input/meta_intensity_pos_nofill.xls"
+  neg_intensity: "data/input/meta_intensity_neg_nofill.xls"
+  pos_sample_info: "data/input/sam_qc_infor_pos.xls"
+  neg_sample_info: "data/input/sam_qc_infor_neg.xls"
+
+output_dir: "results"
+
+columns:
+  compound_id: "Compound_ID"
+  level: "Level"
+  sample_name: "Sample name"
+  clinical_id: "Gut_Plasma_ID"
+  clinical_group: "Groups"
+
+encoding:
+  fread: "UTF-8"
+  chinese_source: "" # Set to GBK only if the vendor table is actually GBK encoded.
+
+samples:
+  pos_prefix: "pos_"
+  neg_prefix: "neg_"
+  qc_pattern: "^QC"
+
+groups:
+  mapping:
+    control: "Control"
+    iRBD: "iRBD"
+    PD: "PD_RBD(-)"
+    PDnoRBD: "PD_RBD(-)"
+    PDnoRBD去世: "PD_RBD(-)"
+    PDwithRBD: "PD_RBD(+)"
+    PDwithRBD（去世）: "PD_RBD(+)"
+  pca: ["Control", "iRBD", "PD_RBD(-)", "PD_RBD(+)"]
+  supervised: ["Control", "iRBD", "PD_RBD(-)", "PD_RBD(+)"]
+  contrast:
+    reference: "Control"
+    case: "iRBD"
+
+preprocess:
+  level_values: ["1"]
+  zero_is_missing: true
+  imputation: "half_min"
+  qc_rsd_max: 30
+  log_base: 2
+  log_pseudocount: 1
+  pareto_scale: true
+
+analysis:
+  seed: 42
+  p_adjust_method: "BH"
+  alpha: 0.05
+  limma_logfc_threshold: 0.585
+  wilcox_log_matrix: true
+  plsda_components: 5
+  oplsda:
+    enabled: true
+    predI: 1
+    orthoI: 2
+    permutations: 100
+    vip_threshold: 1
+
+plots:
+  dpi: 600
+  width: 6
+  height: 6
+  ellipse_level: 0.95
+  colors:
+    Control: "#42B540FF"
+    iRBD: "#ED0000FF"
+    PD_RBD(-): "#00468BFF"
+    PD_RBD(+): "#0099B4FF"
+    QC: "#ADB6B6FF"
+
